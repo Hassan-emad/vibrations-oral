@@ -237,6 +237,20 @@ main.wrap { flex: 1; padding-top: 22px; padding-bottom: 40px; outline: none; }
 .mode:has(input:checked) .dot::after { transform: scale(1); }
 .mode:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .mode-name { font-weight: 600; display: block; }
+/* The recommended mode spans the full row and carries a tag. */
+.mode-rec { grid-column: 1 / -1; border-color: var(--accent); }
+.mode-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .75rem;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.filter-help { margin-top: 8px; color: var(--ink-soft); font-size: .92rem; }
 .mode-desc { color: var(--ink-soft); font-size: .9rem; display: block; line-height: 1.45; margin-top: 2px; }
 
 .filters {
@@ -249,7 +263,7 @@ main.wrap { flex: 1; padding-top: 22px; padding-bottom: 40px; outline: none; }
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
-.filter:last-child { border-bottom: 0; }
+.filter.is-last { border-bottom: 0; }
 .filter-label { font-weight: 600; font-size: .95rem; display: block; margin-bottom: 8px; }
 .filter[hidden] { display: none; }
 
@@ -355,6 +369,19 @@ main.wrap { flex: 1; padding-top: 22px; padding-bottom: 40px; outline: none; }
 .timer.low .arc { stroke: var(--warn); }
 .timer.low b { color: var(--warn); }
 
+/* Whole-exam clock for the past paper */
+.clock {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.clock svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.clock b { font-size: 1rem; }
+.clock.low { border-color: var(--warn); color: var(--warn); }
+
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -437,7 +464,9 @@ main.wrap { flex: 1; padding-top: 22px; padding-bottom: 40px; outline: none; }
   scrollbar-width: thin;
 }
 @media (max-width: 420px) { .opt .txt .katex { font-size: 1em; } }
-.opt .txt .katex { overflow-wrap: normal; white-space: nowrap; }
+.opt .txt .katex { overflow-wrap: normal; }
+/* Math followed by punctuation stays on one line (no lone comma at the start of a line). */
+.math-nowrap { white-space: nowrap; }
 .opt .mark { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; }
 .opt .mark:empty { display: none; }
 /* On phones, and in the three-across row, the verdict sits under the option text so the math keeps its width. */
@@ -501,6 +530,16 @@ kbd {
   text-align: right;
 }
 .why-ar .why-label { font-family: var(--font-ar); }
+
+/* Note about the answer key printed on the past paper */
+.key-note {
+  border: 1.5px solid var(--bad);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: .93rem;
+  line-height: 1.55;
+}
+.key-note-title { display: block; font-weight: 600; color: var(--bad); margin-bottom: 2px; }
 
 .next-row { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
 .next-row .btn { min-width: 140px; }

@@ -20,6 +20,7 @@
   var ICON_DASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>';
 
   var MODES = {
+    past: { name: 'Past exams', desc: 'The questions from Dr. Kabeel\'s previous orals, in their original order, with the answer and the reason after each one.', rec: true },
     practice: { name: 'Practice', desc: 'Answer and see right away whether you were correct, with the reason in English and Arabic.' },
     exam: { name: 'Exam simulation', desc: 'A timer on every question and no feedback until the end, like the real oral.' },
     weak: { name: 'Weak questions', desc: 'Only questions you got wrong before. Two correct answers in a row clear one.' },
@@ -38,8 +39,12 @@
   }
 
   var settings = Object.assign({
-    mode: 'practice', type: 'mixed', lectures: [1, 2, 3, 4], count: '20', seconds: 30
+    mode: 'past', type: 'mixed', lectures: [1, 2, 3, 4], count: '20', seconds: 30,
+    paper: 'bank',      // exam source: 'bank' (question bank) or 'past' (the 2024-25 paper)
+    pastSet: 'all',     // past-exams mode: 'all', 'paper' (P1 + P2) or 'more' (P3)
+    weakPast: true      // weak mode: include past-exam questions
   }, load(KEY_SETTINGS, {}));
+  var PAPER_MINUTES = 20;
 
   var progress = load(KEY_PROGRESS, null);
   if (!progress || typeof progress !== 'object' || !progress.q) progress = { q: {}, weak: {} };
@@ -80,9 +85,32 @@
         throwOnError: false,
         ignoredClasses: ['no-math']
       });
+      // Keep a comma or full stop that follows a formula on the same line as the formula.
+      el.querySelectorAll('.katex').forEach(function (k) {
+        // auto-render wraps each formula in a plain span; work on that wrapper.
+        var p = k.parentNode;
+        if (p && p.tagName === 'SPAN' && !p.className && p.childNodes.length === 1) k = p;
+        if (k.parentNode && k.parentNode.className === 'math-nowrap') return;
+        var next = k.nextSibling;
+        if (!next || next.nodeType !== 3 || !/^[,.;:)\u060C]/.test(next.nodeValue)) return;
+        var wrap = document.createElement('span');
+        wrap.className = 'math-nowrap';
+        k.parentNode.insertBefore(wrap, k);
+        wrap.appendChild(k);
+        wrap.appendChild(document.createTextNode(next.nodeValue.charAt(0)));
+        next.nodeValue = next.nodeValue.slice(1);
+      });
     }
   }
   function lectureName(n) { return 'Lecture ' + n + ': ' + DATA.chapters[String(n)]; }
+  // Header line for a question: the past-exam group, or the lecture.
+  function sectionName(q) { return q.groupName || lectureName(q.lecture); }
+  function sectionKey(q) { return q.group ? 'Z' + q.group : 'L' + q.lecture; }
+  function fmtClock(ms) {
+    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60);
+    s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
   function fmtTime(ms) {
     var s = Math.round(ms / 1000), m = Math.floor(s / 60);
     s = s % 60;
@@ -137,8 +165,26 @@
     if (opts.type !== 'tf') DATA.mcq.forEach(function (q) { if (lec.indexOf(q.lecture) >= 0) out.push(q); });
     return out;
   }
+  function pastPool(set) {
+    return DATA.pastExam.filter(function (q) {
+      if (set === 'paper') return q.group === 'P1' || q.group === 'P2';
+      if (set === 'more') return q.group === 'P3';
+      return true;
+    });
+  }
+  // The real oral: the true/false part (P1), then the multiple-choice part (P2).
+  function paperQuestions() {
+    return DATA.pastExam.filter(function (q) { return q.group === 'P1'; })
+      .concat(DATA.pastExam.filter(function (q) { return q.group === 'P2'; }));
+  }
+  function weakPast(opts) {
+    if (!opts.weakPast) return [];
+    return DATA.pastExam.filter(function (q) {
+      return q.id in progress.weak && (opts.type === 'mixed' || opts.type === q.type);
+    });
+  }
   function weakPool(opts) {
-    return pool(opts).filter(function (q) { return q.id in progress.weak; });
+    return pool(opts).filter(function (q) { return q.id in progress.weak; }).concat(weakPast(opts));
   }
   function flashPool(opts) {
     return DATA.fillBlank.filter(function (q) { return opts.lectures.indexOf(q.lecture) >= 0; });
@@ -150,12 +196,14 @@
 
   // Build a round item. Options are shuffled; `correct` tracks the right one after shuffling.
   function makeItem(q) {
-    if ('statement' in q) {
-      return { q: q, kind: 'tf', text: q.statement, opts: ['True', 'False'], correct: q.answer ? 0 : 1, answer: null, done: false };
+    var past = !!q.group;
+    if ('statement' in q || q.type === 'tf') {
+      return { q: q, kind: 'tf', text: past ? q.question : q.statement, opts: ['True', 'False'], correct: q.answer ? 0 : 1, answer: null, done: false };
     }
     var order = [0, 1, 2];
-    // A few explanations refer to options by position ("the third option"); keep those in the original order.
-    if (!/\b(first|second|third)\b/i.test(q.why)) order = shuffle(order);
+    // Past-exam options keep the order of the paper (notes refer to "(a)", "(b)").
+    // A few bank explanations refer to options by position ("the third option"); keep those in order too.
+    if (!past && !/\b(first|second|third)\b/i.test(q.why)) order = shuffle(order);
     return {
       q: q, kind: 'mcq', text: q.question,
       opts: order.map(function (i) { return q.options[i]; }),
@@ -173,8 +221,10 @@
     var s = settings;
 
     var modesHtml = Object.keys(MODES).map(function (k) {
-      return '<label class="mode"><input type="radio" name="mode" value="' + k + '"' + (s.mode === k ? ' checked' : '') + '>' +
-        '<span class="dot" aria-hidden="true"></span><span><span class="mode-name">' + MODES[k].name + '</span>' +
+      var rec = MODES[k].rec;
+      return '<label class="mode' + (rec ? ' mode-rec' : '') + '"><input type="radio" name="mode" value="' + k + '"' + (s.mode === k ? ' checked' : '') + '>' +
+        '<span class="dot" aria-hidden="true"></span><span><span class="mode-name">' + MODES[k].name +
+        (rec ? ' <span class="mode-tag">Recommended start</span>' : '') + '</span>' +
         '<span class="mode-desc">' + MODES[k].desc + '</span></span></label>';
     }).join('');
 
@@ -187,21 +237,31 @@
     var lecHtml = [1, 2, 3, 4].map(function (n) {
       return '<label class="check"><input type="checkbox" name="lec" value="' + n + '"' + (s.lectures.indexOf(n) >= 0 ? ' checked' : '') + '>' +
         '<span>' + esc(lectureName(n)) + ' <small data-lec-count="' + n + '"></small></span></label>';
-    }).join('');
+    }).join('') +
+      '<label class="check" id="weakPastRow"><input type="checkbox" name="weakPast"' + (s.weakPast ? ' checked' : '') + '>' +
+        '<span>Past exam questions <small id="weakPastCount"></small></span></label>';
+
+    var nPaper = paperQuestions().length;
+    var nTf = DATA.pastExam.filter(function (q) { return q.group === 'P1'; }).length;
 
     app.innerHTML =
       '<div class="enter">' +
       '<div class="home-intro"><h1>Practise for the oral</h1>' +
-      '<p>' + (DATA.trueFalse.length + DATA.mcq.length) + ' multiple-choice and true/false questions on single-degree-of-freedom systems, from Rao\'s <i>Mechanical Vibrations</i> as taught in the lectures.</p></div>' +
+      '<p>' + (DATA.trueFalse.length + DATA.mcq.length + DATA.pastExam.length) + ' multiple-choice and true/false questions on single-degree-of-freedom systems, ' + DATA.pastExam.length + ' of them from previous oral exams. Based on Rao\'s <i>Mechanical Vibrations</i> as taught in the lectures.</p></div>' +
 
       '<section class="section" aria-labelledby="mTitle"><h2 class="section-title" id="mTitle">Mode</h2>' +
       '<div class="modes" role="radiogroup" aria-labelledby="mTitle">' + modesHtml + '</div></section>' +
 
       '<section class="section" aria-labelledby="fTitle"><h2 class="section-title" id="fTitle">Questions</h2><div class="filters">' +
+        '<div class="filter" id="fPaper"><fieldset class="seg"><legend class="filter-label">Exam</legend>' +
+          seg('paper', ['bank', 'past'], ['Question bank', 'Past paper 2024–25'], s.paper) + '</fieldset>' +
+          '<p class="filter-help" id="paperHelp">The real oral: ' + nTf + ' true/false, then ' + (nPaper - nTf) + ' multiple choice. ' + PAPER_MINUTES + ' minutes in total, results at the end.</p></div>' +
+        '<div class="filter" id="fSet"><fieldset class="seg"><legend class="filter-label">Questions</legend>' +
+          seg('pastSet', ['all', 'paper', 'more'], ['All ' + DATA.pastExam.length, '2024–25 paper (' + nPaper + ')', 'More true/false (' + pastPool('more').length + ')'], s.pastSet) + '</fieldset></div>' +
         '<div class="filter" id="fType"><fieldset class="seg"><legend class="filter-label">Type</legend>' +
           seg('type', ['mixed', 'mcq', 'tf'], ['Mixed', 'MCQ', 'True/false'], s.type) + '</fieldset></div>' +
-        '<div class="filter"><fieldset style="border:0;padding:0;margin:0"><legend class="filter-label">Lectures</legend><div class="lectures">' + lecHtml + '</div></fieldset></div>' +
-        '<div class="filter"><fieldset class="seg"><legend class="filter-label">Number of questions</legend>' +
+        '<div class="filter" id="fLec"><fieldset style="border:0;padding:0;margin:0"><legend class="filter-label">Lectures</legend><div class="lectures">' + lecHtml + '</div></fieldset></div>' +
+        '<div class="filter" id="fCount"><fieldset class="seg"><legend class="filter-label">Number of questions</legend>' +
           seg('count', ['10', '20', '40', 'all'], ['10', '20', '40', 'All'], s.count) + '</fieldset></div>' +
         '<div class="filter" id="fTime"><label class="filter-label" for="secs">Time per question</label>' +
           '<div class="slider-row"><input type="range" id="secs" min="15" max="90" step="5" value="' + s.seconds + '">' +
@@ -230,6 +290,9 @@
     if (t.name === 'mode') settings.mode = t.value;
     else if (t.name === 'type') settings.type = t.value;
     else if (t.name === 'count') settings.count = t.value;
+    else if (t.name === 'paper') settings.paper = t.value;
+    else if (t.name === 'pastSet') settings.pastSet = t.value;
+    else if (t.name === 'weakPast') settings.weakPast = t.checked;
     else if (t.name === 'lec') {
       settings.lectures = Array.prototype.slice.call(app.querySelectorAll('input[name="lec"]:checked'))
         .map(function (i) { return parseInt(i.value, 10); });
@@ -238,7 +301,10 @@
     refreshHome();
   }
 
+  function isPaperExam(s) { return s.mode === 'exam' && s.paper === 'past'; }
   function available(opts) {
+    if (opts.mode === 'past') return pastPool(opts.pastSet).length;
+    if (isPaperExam(opts)) return paperQuestions().length;
     if (opts.mode === 'flash') return flashPool(opts).length;
     if (opts.mode === 'weak') return weakPool(opts).length;
     return pool(opts).length;
@@ -246,20 +312,30 @@
 
   function refreshHome() {
     var s = settings;
-    document.getElementById('fType').hidden = s.mode === 'flash';
-    document.getElementById('fTime').hidden = s.mode !== 'exam';
+    var paper = isPaperExam(s), past = s.mode === 'past';
+    document.getElementById('fPaper').hidden = s.mode !== 'exam';
+    document.getElementById('fSet').hidden = !past;
+    document.getElementById('fType').hidden = s.mode === 'flash' || past || paper;
+    document.getElementById('fLec').hidden = past || paper;
+    document.getElementById('fCount').hidden = past || paper;
+    document.getElementById('fTime').hidden = s.mode !== 'exam' || paper;
+    document.getElementById('weakPastRow').hidden = s.mode !== 'weak';
+    var visible = Array.prototype.filter.call(app.querySelectorAll('.filters > .filter'), function (f) { f.classList.remove('is-last'); return !f.hidden; });
+    if (visible.length) visible[visible.length - 1].classList.add('is-last');
+    document.getElementById('weakPastCount').textContent = '(' + weakPast({ type: s.type, weakPast: true }).length + ' weak)';
     [1, 2, 3, 4].forEach(function (n) {
-      var o = { mode: s.mode, type: s.type, lectures: [n] };
+      var o = { mode: s.mode, type: s.type, lectures: [n], weakPast: false };
       var c = available(o);
       var unit = s.mode === 'flash' ? 'cards' : (s.mode === 'weak' ? 'weak' : 'questions');
       app.querySelector('[data-lec-count="' + n + '"]').textContent = '(' + c + ' ' + unit + ')';
     });
     var n = available(s);
-    var want = s.count === 'all' ? n : Math.min(n, parseInt(s.count, 10));
+    var want = (past || paper || s.count === 'all') ? n : Math.min(n, parseInt(s.count, 10));
+    var needsLecture = !past && !paper && !(s.mode === 'weak' && s.weakPast);
     var btn = document.getElementById('startBtn');
     var note = document.getElementById('startNote');
     note.classList.remove('is-error');
-    if (!s.lectures.length) {
+    if (needsLecture && !s.lectures.length) {
       btn.disabled = true; note.textContent = 'Pick at least one lecture.'; note.classList.add('is-error');
     } else if (!n) {
       btn.disabled = true;
@@ -270,9 +346,12 @@
     } else {
       btn.disabled = false;
       var noun = s.mode === 'flash' ? (want === 1 ? 'card' : 'cards') : (want === 1 ? 'question' : 'questions');
-      btn.textContent = 'Start ' + MODES[s.mode].name.toLowerCase() + ', ' + want + ' ' + noun;
-      note.textContent = s.mode === 'exam'
-        ? 'About ' + Math.ceil(want * s.seconds / 60) + ' min at most. Results appear at the end.'
+      btn.textContent = paper
+        ? 'Start the past paper, ' + want + ' questions'
+        : 'Start ' + MODES[s.mode].name.toLowerCase() + ', ' + want + ' ' + noun;
+      note.textContent = paper ? ''
+        : s.mode === 'exam' ? 'About ' + Math.ceil(want * s.seconds / 60) + ' min at most. Results appear at the end.'
+        : past ? 'In the order they appeared on the paper.'
         : '';
     }
   }
@@ -284,7 +363,7 @@
     var weak = Object.keys(progress.weak).length;
     var el = document.getElementById('stats');
     el.innerHTML =
-      '<span>Questions seen <b>' + ids.length + '</b></span>' +
+      '<span>Questions seen <b>' + ids.length + '</b> of ' + (DATA.trueFalse.length + DATA.mcq.length + DATA.pastExam.length) + '</span>' +
       '<span>Accuracy <b>' + (a ? Math.round(100 * c / a) + '%' : 'none yet') + '</b></span>' +
       '<span>Weak <b>' + weak + '</b></span>' +
       (ids.length ? '<button type="button" class="btn-link" id="resetBtn">Reset progress</button>' : '');
@@ -346,19 +425,24 @@
   function startRound() {
     var s = settings;
     if (s.mode === 'flash') return startFlash(takeCount(flashPool(s), s.count));
+    if (s.mode === 'past') return startQuiz('past', pastPool(s.pastSet));
+    if (isPaperExam(s)) return startQuiz('exam', paperQuestions(), { paper: true });
     var list = s.mode === 'weak' ? weakPool(s) : pool(s);
     startQuiz(s.mode, takeCount(list, s.count));
   }
 
-  function startQuiz(mode, questions) {
+  function startQuiz(mode, questions, opt) {
     if (!questions.length) return showHome();
+    var paper = !!(opt && opt.paper);
     session = {
       mode: mode,
+      paper: paper,
       items: questions.map(makeItem),
       i: 0,
       start: Date.now(),
       end: null,
-      seconds: settings.seconds
+      seconds: settings.seconds,
+      deadline: paper ? Date.now() + PAPER_MINUTES * 60000 : null
     };
     screen = 'quiz';
     renderQuestion();
@@ -393,13 +477,15 @@
       '<div class="quiz-bar">' +
         '<button type="button" class="btn btn-quiet" id="endBtn">End</button>' +
         '<div class="progress" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + S.i + '"><i style="width:' + (100 * S.i / n) + '%"></i></div>' +
-        (isExam
+        (S.paper
+          ? '<div class="clock" id="timer" role="timer" aria-label="Time left for the whole exam"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><b id="timerTxt">' + fmtClock(S.deadline - Date.now()) + '</b></div>'
+          : isExam
           ? '<div class="timer" id="timer" role="timer" aria-label="Seconds left"><svg viewBox="0 0 46 46" aria-hidden="true"><circle class="track" cx="23" cy="23" r="20"/><circle class="arc" cx="23" cy="23" r="20" stroke-dasharray="125.66" stroke-dashoffset="0"/></svg><b id="timerTxt">' + S.seconds + '</b></div>'
           : '<span class="score-pill" aria-label="Correct so far">' + correctSoFar + ' / ' + answeredSoFar + ' correct</span>') +
       '</div>' +
-      '<h1 class="sr-only">' + MODES[S.mode].name + ', question ' + (S.i + 1) + ' of ' + n + '</h1>' +
+      '<h1 class="sr-only">' + (S.paper ? 'Past paper exam' : MODES[S.mode].name) + ', question ' + (S.i + 1) + ' of ' + n + '</h1>' +
       '<article class="card enter" aria-labelledby="qText">' +
-        '<div class="q-head"><span class="q-lec">' + esc(lectureName(q.lecture)) + '</span><span class="q-num">Question ' + (S.i + 1) + ' of ' + n + '</span></div>' +
+        '<div class="q-head"><span class="q-lec">' + esc(sectionName(q)) + '</span><span class="q-num">Question ' + (S.i + 1) + ' of ' + n + '</span></div>' +
         '<span class="q-kind">' + (it.kind === 'tf' ? 'True or false?' : 'Choose one') + '</span>' +
         '<p class="q-text" id="qText">' + it.text + '</p>' +
         (q.figure ? figureHtml(q.figure, false) : '') +
@@ -417,7 +503,9 @@
       if (session.mode !== 'exam') return endRound();
       confirmDialog({
         title: 'End the exam now?',
-        text: 'Questions you have not reached are left out of the result. The timer keeps running while this is open.',
+        text: session.paper
+          ? 'Questions you have not answered count as unanswered in your score out of ' + session.items.length + '. The clock keeps running while this is open.'
+          : 'Questions you have not reached are left out of the result. The timer keeps running while this is open.',
         no: 'Keep going', yes: 'End exam', danger: false,
         onYes: function () { if (screen === 'quiz') endRound(); }
       });
@@ -429,7 +517,9 @@
   }
 
   function startTimer() {
-    var S = session, total = S.seconds * 1000, deadline = Date.now() + total;
+    var S = session;
+    if (S.paper) return startClock();
+    var total = S.seconds * 1000, deadline = Date.now() + total;
     var arc = app.querySelector('.timer .arc'), txt = document.getElementById('timerTxt'), box = document.getElementById('timer');
     function tick() {
       var left = Math.max(0, deadline - Date.now());
@@ -441,6 +531,26 @@
     }
     tick();
     timerId = setInterval(tick, 250);
+  }
+
+  // Past paper: one clock for the whole exam. When it runs out, the rest is unanswered.
+  function startClock() {
+    var S = session, txt = document.getElementById('timerTxt'), box = document.getElementById('timer');
+    function tick() {
+      var left = Math.max(0, S.deadline - Date.now());
+      txt.textContent = fmtClock(left);
+      box.classList.toggle('low', left <= 120000);
+      if (left <= 0) paperTimeUp();
+    }
+    tick();
+    timerId = setInterval(tick, 500);
+  }
+  function paperTimeUp() {
+    stopTimers();
+    var S = session;
+    S.items.forEach(function (x) { if (!x.done) { x.done = true; x.answer = null; x.timedOut = true; } });
+    S.end = S.deadline;
+    showResult();
   }
 
   function examTimeout(skipped) {
@@ -511,7 +621,8 @@
 
   function whyHtml(q) {
     return '<div class="why-en"><span class="why-label">Why</span>' + q.why + '</div>' +
-      (q.why_ar ? '<div class="why-ar" dir="rtl" lang="ar"><span class="why-label">الشرح</span>' + q.why_ar + '</div>' : '');
+      (q.why_ar ? '<div class="why-ar" dir="rtl" lang="ar"><span class="why-label">الشرح</span>' + q.why_ar + '</div>' : '') +
+      (q.note ? '<div class="key-note"><span class="key-note-title">About the key on the paper</span>' + q.note + '</div>' : '');
   }
 
   function goNext() {
@@ -525,6 +636,10 @@
   function endRound() {
     stopTimers();
     var S = session;
+    if (S.paper) {
+      S.items.forEach(function (x) { if (!x.done) { x.done = true; x.answer = null; } });
+      return showResult(true);
+    }
     // Count only the questions reached so far; the current one counts if it was answered.
     var reached = S.items.slice(0, S.i + (S.items[S.i].done ? 1 : 0));
     if (!reached.length) return showHome();
@@ -543,16 +658,17 @@
     var skipped = items.filter(function (x) { return x.answer === null; }).length;
     var pct = n ? Math.round(100 * right / n) : 0;
 
-    var lecs = {};
+    var lecs = {}, hasPast = false;
     items.forEach(function (x) {
-      var l = x.q.lecture;
-      lecs[l] = lecs[l] || { n: 0, r: 0 };
+      var l = sectionKey(x.q);
+      if (x.q.group) hasPast = true;
+      lecs[l] = lecs[l] || { n: 0, r: 0, name: sectionName(x.q) };
       lecs[l].n += 1;
       if (x.answer === x.correct) lecs[l].r += 1;
     });
     var lecRows = Object.keys(lecs).sort().map(function (l) {
       var v = lecs[l], p = Math.round(100 * v.r / v.n);
-      return '<tr><td>' + esc(lectureName(l)) + '</td><td style="width:28%"><div class="bar" aria-hidden="true"><i style="width:' + p + '%"></i></div></td>' +
+      return '<tr><td>' + esc(v.name) + '</td><td style="width:28%"><div class="bar" aria-hidden="true"><i style="width:' + p + '%"></i></div></td>' +
         '<td class="num">' + v.r + ' / ' + v.n + '</td><td class="num">' + p + '%</td></tr>';
     }).join('');
 
@@ -579,7 +695,8 @@
     }).join('');
 
     var missed = items.filter(function (x) { return x.answer !== x.correct; }).map(function (x) { return x.q; });
-    var title = S.mode === 'exam' ? 'Exam result' : (S.mode === 'weak' ? 'Weak-question round' : 'Practice result');
+    var title = S.paper ? 'Past paper result' : S.mode === 'exam' ? 'Exam result' : S.mode === 'weak' ? 'Weak-question round'
+      : S.mode === 'past' ? 'Past exams result' : 'Practice result';
 
     app.innerHTML =
       '<div class="enter">' +
@@ -587,13 +704,13 @@
       '<div class="card"><div class="result-top">' +
         '<div class="score-big">' + right + '<small> / ' + n + '</small></div>' +
         '<div class="result-meta"><span><b>' + pct + '%</b> correct</span>' +
-        '<span>Time taken <b>' + fmtTime(S.end - S.start) + '</b></span>' +
+        '<span>Time taken <b>' + fmtTime(S.end - S.start) + '</b>' + (S.paper ? ' of ' + PAPER_MINUTES + ' min' : '') + '</span>' +
         (skipped ? '<span>Unanswered <b>' + skipped + '</b></span>' : '') +
         (S.mode === 'weak' ? '<span>Weak list now <b>' + Object.keys(progress.weak).length + '</b></span>' : '') +
         '</div></div></div>' +
 
-      '<section class="section"><h2 class="section-title">Score per lecture</h2>' +
-      '<table class="lec-table"><thead><tr><th>Lecture</th><th><span class="sr-only">Bar</span></th><th class="num">Score</th><th class="num">%</th></tr></thead><tbody>' + lecRows + '</tbody></table></section>' +
+      '<section class="section"><h2 class="section-title">' + (hasPast ? 'Score per section' : 'Score per lecture') + '</h2>' +
+      '<table class="lec-table"><thead><tr><th>' + (hasPast ? 'Section' : 'Lecture') + '</th><th><span class="sr-only">Bar</span></th><th class="num">Score</th><th class="num">%</th></tr></thead><tbody>' + lecRows + '</tbody></table></section>' +
 
       '<div class="result-actions">' +
         (missed.length ? '<button type="button" class="btn btn-primary" id="retryBtn">Practise the ' + missed.length + ' missed</button>' : '') +
@@ -751,7 +868,8 @@
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (d) {
       DATA = d;
-      d.trueFalse.concat(d.mcq).forEach(function (q) { ITEMS[q.id] = q; });
+      d.pastExam = d.pastExam || [];
+      d.trueFalse.concat(d.mcq, d.pastExam).forEach(function (q) { ITEMS[q.id] = q; });
       // Drop stale ids from saved progress (e.g. after the question bank changes).
       Object.keys(progress.weak).forEach(function (id) { if (!ITEMS[id]) delete progress.weak[id]; });
       settings.lectures = (settings.lectures || []).filter(function (n) { return [1, 2, 3, 4].indexOf(n) >= 0; });

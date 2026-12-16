@@ -1,0 +1,1398 @@
+{
+ "chapters": {
+  "1": "Fundamentals and vibrating-system elements",
+  "2": "Free undamped vibration of SDOF",
+  "3": "Free vibration with damping",
+  "4": "Harmonically excited vibration"
+ },
+ "trueFalse": [
+  {
+   "id": "TF1",
+   "lecture": 1,
+   "statement": "Vibration is any motion that repeats itself after an interval of time.",
+   "answer": true,
+   "why": "That is the definition of vibration (oscillation).",
+   "why_ar": "هذا هو تعريف الاهتزاز (التذبذب): حركة تتكرر بعد فترة زمنية."
+  },
+  {
+   "id": "TF2",
+   "lecture": 1,
+   "statement": "Every periodic motion is harmonic.",
+   "answer": false,
+   "why": "Harmonic motion is a special case of periodic motion (a pure sine or cosine).",
+   "why_ar": "الحركة التوافقية حالة خاصة من الحركة الدورية (جيب أو جيب تمام خالص)، وليست كل حركة دورية توافقية."
+  },
+  {
+   "id": "TF3",
+   "lecture": 1,
+   "statement": "In harmonic motion the acceleration is proportional to the displacement and in the same direction.",
+   "answer": false,
+   "why": "$\\ddot x=-\\omega^2x$: proportional but in the <b>opposite</b> direction.",
+   "why_ar": "$\\ddot x=-\\omega^2x$: العجلة تتناسب مع الإزاحة لكن في الاتجاه <b>المعاكس</b>."
+  },
+  {
+   "id": "TF4",
+   "lecture": 1,
+   "statement": "The degree of freedom is the minimum number of independent coordinates needed to describe the motion of all parts of the system.",
+   "answer": true,
+   "why": "Definition of DOF.",
+   "why_ar": "هذا هو تعريف درجة الحرية."
+  },
+  {
+   "id": "TF5",
+   "lecture": 1,
+   "statement": "The mass element stores potential energy and the spring stores kinetic energy.",
+   "answer": false,
+   "why": "Reversed: the mass stores kinetic energy, the spring stores potential (strain) energy.",
+   "why_ar": "العكس هو الصحيح: الكتلة تخزن طاقة حركة، والياي يخزن طاقة وضع (طاقة انفعال)."
+  },
+  {
+   "id": "TF6",
+   "lecture": 1,
+   "statement": "The damper dissipates the kinetic energy of the system into heat.",
+   "answer": true,
+   "why": "That is the job of the damping element.",
+   "why_ar": "هذه هي وظيفة عنصر التخميد: تحويل الطاقة إلى حرارة."
+  },
+  {
+   "id": "TF7",
+   "lecture": 1,
+   "statement": "Two springs $k_1$ and $k_2$ in series have $k_{eq}$ larger than either spring.",
+   "answer": false,
+   "why": "$\\frac{1}{k_{eq}}=\\frac{1}{k_1}+\\frac{1}{k_2}$, so $k_{eq}$ is smaller than the smaller spring.",
+   "why_ar": "$\\frac{1}{k_{eq}}=\\frac{1}{k_1}+\\frac{1}{k_2}$، لذلك $k_{eq}$ أصغر من أصغر الياييْن."
+  },
+  {
+   "id": "TF8",
+   "lecture": 1,
+   "statement": "For springs in parallel, $k_{eq}=k_1+k_2$.",
+   "answer": true,
+   "why": "They share the same deflection, so their forces add.",
+   "why_ar": "لهما نفس الانحراف، فتُجمع قواهما."
+  },
+  {
+   "id": "TF9",
+   "lecture": 1,
+   "statement": "The equivalent stiffness of a cantilever with a tip load is $k=\\frac{3EI}{L^3}$.",
+   "answer": true,
+   "why": "Simply supported with central load is $\\frac{48EI}{L^3}$.",
+   "why_ar": "أما الكمرة البسيطة الارتكاز بحمل في المنتصف فتكون $\\frac{48EI}{L^3}$."
+  },
+  {
+   "id": "TF10",
+   "lecture": 1,
+   "statement": "A spring inclined at angle $\\theta$ to the motion has $k_{eq}=k\\cos^2\\theta$.",
+   "answer": true,
+   "why": "The deflection along the spring is $x\\cos\\theta$ and its force component is again multiplied by $\\cos\\theta$.",
+   "why_ar": "الانحراف على امتداد الياي $x\\cos\\theta$، ومركبة قوته تُضرب مرة أخرى في $\\cos\\theta$."
+  },
+  {
+   "id": "TF11",
+   "lecture": 1,
+   "statement": "In Coulomb (dry-friction) damping the damping force is proportional to the velocity.",
+   "answer": false,
+   "why": "It is constant in magnitude, $F_d=\\mu N$, opposite to the velocity.",
+   "why_ar": "قوة الاحتكاك الجاف ثابتة المقدار $F_d=\\mu N$ وعكس اتجاه السرعة، ولا تتناسب مع السرعة."
+  },
+  {
+   "id": "TF12",
+   "lecture": 1,
+   "statement": "A system vibrating in air can be considered a damped system.",
+   "answer": true,
+   "why": "Air resistance dissipates energy.",
+   "why_ar": "مقاومة الهواء تبدد الطاقة، فيُعتبر النظام مُخمَّدًا."
+  },
+  {
+   "id": "TF13",
+   "lecture": 2,
+   "statement": "The equation $m_{eq}\\ddot x+k_{eq}x=0$ is linear, ordinary, second order and homogeneous.",
+   "answer": true,
+   "why": "No forcing term, constant coefficients.",
+   "why_ar": "لا يوجد حد قوة خارجية، والمعاملات ثابتة."
+  },
+  {
+   "id": "TF14",
+   "lecture": 2,
+   "statement": "When a mass vibrates vertically, its weight can always be ignored in deriving the equation of motion.",
+   "answer": false,
+   "why": "Only when $x$ is measured from the static equilibrium position, where $mg=k\\delta_{st}$ cancels it.",
+   "why_ar": "يُهمل الوزن فقط عندما تُقاس $x$ من وضع الاتزان الاستاتيكي، حيث $mg=k\\delta_{st}$ يلغيه."
+  },
+  {
+   "id": "TF15",
+   "lecture": 2,
+   "statement": "The equation of motion of a spring–mass system is the same on a horizontal or an inclined plane.",
+   "answer": true,
+   "why": "Measured from static equilibrium, the gravity component cancels the static spring force.",
+   "why_ar": "عند القياس من وضع الاتزان الاستاتيكي، مركبة الجاذبية تلغي قوة الياي الاستاتيكية."
+  },
+  {
+   "id": "TF16",
+   "lecture": 2,
+   "statement": "The natural frequency equals $\\omega_n=\\sqrt{g/\\delta_{st}}$.",
+   "answer": true,
+   "why": "From $mg=k\\delta_{st}$, so $k/m=g/\\delta_{st}$.",
+   "why_ar": "من $mg=k\\delta_{st}$ نحصل على $k/m=g/\\delta_{st}$."
+  },
+  {
+   "id": "TF17",
+   "lecture": 2,
+   "statement": "The natural frequency of a system depends on the initial displacement.",
+   "answer": false,
+   "why": "$\\omega_n=\\sqrt{k_{eq}/m_{eq}}$ depends on the system only.",
+   "why_ar": "$\\omega_n=\\sqrt{k_{eq}/m_{eq}}$ تعتمد على خصائص النظام فقط، لا على الظروف الابتدائية."
+  },
+  {
+   "id": "TF18",
+   "lecture": 2,
+   "statement": "The amplitude of an undamped free vibration does not change with time.",
+   "answer": true,
+   "why": "No energy is lost.",
+   "why_ar": "لا تُفقد طاقة، فتبقى السعة ثابتة."
+  },
+  {
+   "id": "TF19",
+   "lecture": 2,
+   "statement": "The energy-conservation principle can derive the equation of motion of both damped and undamped systems.",
+   "answer": false,
+   "why": "$\\frac{d}{dt}(T+V)=0$ holds only for undamped (conservative) systems.",
+   "why_ar": "$\\frac{d}{dt}(T+V)=0$ صحيحة فقط للأنظمة غير المُخمَّدة (المحافظة على الطاقة)."
+  },
+  {
+   "id": "TF20",
+   "lecture": 2,
+   "statement": "Rayleigh's method is based on the principle of conservation of energy.",
+   "answer": true,
+   "why": "It sets $T_{max}=V_{max}$.",
+   "why_ar": "تعتمد على مساواة $T_{max}=V_{max}$."
+  },
+  {
+   "id": "TF21",
+   "lecture": 2,
+   "statement": "Lagrange's equation cannot be used for damped systems.",
+   "answer": false,
+   "why": "Damping enters through the dissipation function $R_d=\\frac12 c\\dot x^2$.",
+   "why_ar": "يدخل التخميد عن طريق دالة التبديد $R_d=\\frac12 c\\dot x^2$."
+  },
+  {
+   "id": "TF22",
+   "lecture": 2,
+   "statement": "For an undamped system, the velocity leads the displacement by $\\pi/2$.",
+   "answer": true,
+   "why": "$\\dot x=\\omega A\\cos\\omega t=\\omega A\\sin(\\omega t+\\pi/2)$.",
+   "why_ar": "$\\dot x=\\omega A\\cos\\omega t=\\omega A\\sin(\\omega t+\\pi/2)$، فالسرعة تسبق الإزاحة بزاوية $\\pi/2$."
+  },
+  {
+   "id": "TF23",
+   "lecture": 2,
+   "statement": "For an undamped system, the velocity leads the acceleration by $\\pi/2$.",
+   "answer": false,
+   "why": "The acceleration leads the velocity by $\\pi/2$.",
+   "why_ar": "العكس: العجلة هي التي تسبق السرعة بزاوية $\\pi/2$."
+  },
+  {
+   "id": "TF24",
+   "lecture": 2,
+   "statement": "The natural frequency of a torsional system is $\\omega_n=\\sqrt{k_t/J_0}$.",
+   "answer": true,
+   "why": "$J_0\\ddot\\theta+k_t\\theta=0$.",
+   "why_ar": "من معادلة الحركة $J_0\\ddot\\theta+k_t\\theta=0$."
+  },
+  {
+   "id": "TF25",
+   "lecture": 2,
+   "statement": "Adding one third of the spring mass to the vibrating mass accounts for the spring's inertia.",
+   "answer": true,
+   "why": "$m_{eq}=m+\\frac{m_s}{3}$.",
+   "why_ar": "$m_{eq}=m+\\frac{m_s}{3}$."
+  },
+  {
+   "id": "TF26",
+   "lecture": 2,
+   "statement": "An inverted pendulum held by a spring is stable for any value of $k$.",
+   "answer": false,
+   "why": "It is stable only if $ka^2>mgL$, i.e. the coefficient of $\\theta$ is positive.",
+   "why_ar": "يكون مستقرًا فقط إذا كان $ka^2>mgL$، أي أن معامل $\\theta$ موجب."
+  },
+  {
+   "id": "TF27",
+   "lecture": 3,
+   "statement": "The damped natural frequency can be larger than the undamped natural frequency.",
+   "answer": false,
+   "why": "$\\omega_d=\\omega_n\\sqrt{1-\\xi^2}\\le\\omega_n$ always.",
+   "why_ar": "$\\omega_d=\\omega_n\\sqrt{1-\\xi^2}\\le\\omega_n$ دائمًا."
+  },
+  {
+   "id": "TF28",
+   "lecture": 3,
+   "statement": "The damped natural frequency can be zero.",
+   "answer": true,
+   "why": "At $\\xi=1$ (critical damping), $\\omega_d=0$.",
+   "why_ar": "عند $\\xi=1$ (التخميد الحرج) يكون $\\omega_d=0$."
+  },
+  {
+   "id": "TF29",
+   "lecture": 3,
+   "statement": "Critically damped motion is oscillatory.",
+   "answer": false,
+   "why": "It is aperiodic (non-oscillatory).",
+   "why_ar": "الحركة المُخمَّدة حرجيًا لا دورية (غير تذبذبية)."
+  },
+  {
+   "id": "TF30",
+   "lecture": 3,
+   "statement": "A critically damped system returns to equilibrium faster than an overdamped one.",
+   "answer": true,
+   "why": "It is the fastest return without oscillation.",
+   "why_ar": "هي أسرع عودة إلى الاتزان بدون تذبذب."
+  },
+  {
+   "id": "TF31",
+   "lecture": 3,
+   "statement": "The motion decays to zero in both the underdamped and the overdamped cases.",
+   "answer": true,
+   "why": "Both have roots with negative real parts.",
+   "why_ar": "في الحالتين للجذور أجزاء حقيقية سالبة، فتتلاشى الحركة."
+  },
+  {
+   "id": "TF32",
+   "lecture": 3,
+   "statement": "The logarithmic decrement can be used to find the damping ratio.",
+   "answer": true,
+   "why": "$\\xi=\\frac{\\delta}{\\sqrt{(2\\pi)^2+\\delta^2}}$.",
+   "why_ar": "$\\xi=\\frac{\\delta}{\\sqrt{(2\\pi)^2+\\delta^2}}$."
+  },
+  {
+   "id": "TF33",
+   "lecture": 3,
+   "statement": "The energy dissipated per cycle by viscous damping is proportional to the square of the amplitude.",
+   "answer": true,
+   "why": "$\\Delta W=\\pi c\\,\\omega X^2$.",
+   "why_ar": "$\\Delta W=\\pi c\\,\\omega X^2$، أي تتناسب مع مربع السعة."
+  },
+  {
+   "id": "TF34",
+   "lecture": 3,
+   "statement": "The loss coefficient is the energy dissipated per radian per unit strain energy.",
+   "answer": true,
+   "why": "$\\eta=\\frac{\\Delta W/2\\pi}{W}$.",
+   "why_ar": "$\\eta=\\frac{\\Delta W/2\\pi}{W}$."
+  },
+  {
+   "id": "TF35",
+   "lecture": 3,
+   "statement": "Coulomb damping can be called constant damping.",
+   "answer": true,
+   "why": "The friction force magnitude $\\mu N$ is constant.",
+   "why_ar": "مقدار قوة الاحتكاك $\\mu N$ ثابت."
+  },
+  {
+   "id": "TF36",
+   "lecture": 3,
+   "statement": "In Coulomb damping, the amplitude decreases exponentially.",
+   "answer": false,
+   "why": "It decreases linearly, by $\\frac{4\\mu N}{k}$ per cycle.",
+   "why_ar": "تتناقص السعة خطيًا، بمقدار $\\frac{4\\mu N}{k}$ في كل دورة، وليس أُسيًا."
+  },
+  {
+   "id": "TF37",
+   "lecture": 3,
+   "statement": "In Coulomb damping, the frequency of vibration equals the undamped natural frequency.",
+   "answer": true,
+   "why": "Friction does not change the period.",
+   "why_ar": "الاحتكاك لا يغير الزمن الدوري."
+  },
+  {
+   "id": "TF38",
+   "lecture": 3,
+   "statement": "In Coulomb damping, the final position of the mass is always the equilibrium position.",
+   "answer": false,
+   "why": "It stops as soon as $kx\\le\\mu N$, usually away from equilibrium.",
+   "why_ar": "تتوقف الكتلة بمجرد أن يصبح $kx\\le\\mu N$، وغالبًا بعيدًا عن وضع الاتزان."
+  },
+  {
+   "id": "TF39",
+   "lecture": 3,
+   "statement": "The hysteresis loop of a material's stress–strain curve causes damping.",
+   "answer": true,
+   "why": "The loop area is the energy lost per cycle.",
+   "why_ar": "مساحة الحلقة تساوي الطاقة المفقودة في كل دورة."
+  },
+  {
+   "id": "TF40",
+   "lecture": 3,
+   "statement": "In the s-plane, roots with constant natural frequency lie on a circle.",
+   "answer": true,
+   "why": "$|s|=\\omega_n$.",
+   "why_ar": "$|s|=\\omega_n$، أي أن الجذور تقع على دائرة."
+  },
+  {
+   "id": "TF41",
+   "lecture": 3,
+   "statement": "The characteristic equation of a SDOF system can have one real root and one complex root.",
+   "answer": false,
+   "why": "Complex roots come in conjugate pairs.",
+   "why_ar": "الجذور المركبة تأتي دائمًا في أزواج مترافقة."
+  },
+  {
+   "id": "TF42",
+   "lecture": 3,
+   "statement": "The time constant is the time at which the initial response has reduced by $63.2\\%$.",
+   "answer": true,
+   "why": "The envelope falls to $e^{-1}=36.8\\%$.",
+   "why_ar": "يهبط الغلاف إلى $e^{-1}=36.8\\%$ من قيمته الابتدائية."
+  },
+  {
+   "id": "TF43",
+   "lecture": 4,
+   "statement": "If the excitation is harmonic, the steady-state response is harmonic.",
+   "answer": true,
+   "why": "At the forcing frequency $\\omega$.",
+   "why_ar": "وتكون الاستجابة بنفس تردد القوة $\\omega$."
+  },
+  {
+   "id": "TF44",
+   "lecture": 4,
+   "statement": "The magnification factor is $M=\\frac{X}{\\delta_{st}}$.",
+   "answer": true,
+   "why": "Dynamic amplitude over static deflection $\\delta_{st}=\\frac{F_0}{k_{eq}}$.",
+   "why_ar": "السعة الديناميكية مقسومة على الانحراف الاستاتيكي $\\delta_{st}=\\frac{F_0}{k_{eq}}$."
+  },
+  {
+   "id": "TF45",
+   "lecture": 4,
+   "statement": "The phase angle $\\Phi$ depends on the amplitude of the forcing function $F_0$.",
+   "answer": false,
+   "why": "$\\Phi=\\tan^{-1}\\!\\left(\\frac{2\\xi r}{1-r^2}\\right)$: only $m,c,k,\\omega$.",
+   "why_ar": "$\\Phi=\\tan^{-1}\\!\\left(\\frac{2\\xi r}{1-r^2}\\right)$: تعتمد فقط على $m,c,k,\\omega$ وليس على $F_0$."
+  },
+  {
+   "id": "TF46",
+   "lecture": 4,
+   "statement": "During beating, the amplitude builds up and then diminishes in a regular pattern.",
+   "answer": true,
+   "why": "That is the beating phenomenon ($\\omega\\approx\\omega_n$).",
+   "why_ar": "هذه هي ظاهرة الخفقان (عندما $\\omega\\approx\\omega_n$)."
+  },
+  {
+   "id": "TF47",
+   "lecture": 4,
+   "statement": "At resonance of an undamped system, the amplitude becomes infinite instantly.",
+   "answer": false,
+   "why": "It grows linearly with time: $x_p=\\frac{\\delta_{st}\\,\\omega_n t}{2}\\sin\\omega_n t$.",
+   "why_ar": "تزداد السعة خطيًا مع الزمن: $x_p=\\frac{\\delta_{st}\\,\\omega_n t}{2}\\sin\\omega_n t$، ولا تصبح لانهائية فورًا."
+  },
+  {
+   "id": "TF48",
+   "lecture": 4,
+   "statement": "In a viscously damped system the maximum amplitude ratio occurs exactly at $r=1$.",
+   "answer": false,
+   "why": "It peaks at $r=\\sqrt{1-2\\xi^2}$, slightly below 1.",
+   "why_ar": "تبلغ القمة عند $r=\\sqrt{1-2\\xi^2}$، أي أقل قليلًا من 1."
+  },
+  {
+   "id": "TF49",
+   "lecture": 4,
+   "statement": "Damping reduces the amplitude ratio for all values of the forcing frequency.",
+   "answer": true,
+   "why": "Any $\\xi>0$ lowers $M$ everywhere.",
+   "why_ar": "أي قيمة $\\xi>0$ تُقلل $M$ عند كل الترددات."
+  },
+  {
+   "id": "TF50",
+   "lecture": 4,
+   "statement": "At $r=1$, $\\Phi=90^\\circ$ whatever the damping.",
+   "answer": true,
+   "why": "$1-r^2=0$, so $\\tan\\Phi\\to\\infty$.",
+   "why_ar": "$1-r^2=0$، فيؤول $\\tan\\Phi$ إلى ما لا نهاية."
+  },
+  {
+   "id": "TF51",
+   "lecture": 4,
+   "statement": "For a damped system with $r>1$, the response leads the exciting force.",
+   "answer": false,
+   "why": "$x_p=X\\cos(\\omega t-\\Phi)$: the response always <b>lags</b>; for $r>1$ the lag is between $90^\\circ$ and $180^\\circ$.",
+   "why_ar": "$x_p=X\\cos(\\omega t-\\Phi)$: الاستجابة دائمًا <b>تتأخر</b> عن القوة؛ وعند $r>1$ يكون التأخر بين $90^\\circ$ و$180^\\circ$."
+  },
+  {
+   "id": "TF52",
+   "lecture": 4,
+   "statement": "For an undamped system with $r>1$, the response is $180^\\circ$ out of phase with the force.",
+   "answer": true,
+   "why": "$1-r^2$ becomes negative.",
+   "why_ar": "يصبح $1-r^2$ سالبًا."
+  },
+  {
+   "id": "TF53",
+   "lecture": 4,
+   "statement": "The steady-state response depends on the initial conditions.",
+   "answer": false,
+   "why": "Only the transient part does.",
+   "why_ar": "الجزء العابر فقط هو الذي يعتمد على الظروف الابتدائية."
+  },
+  {
+   "id": "TF54",
+   "lecture": 4,
+   "statement": "The Q factor can be used to estimate the damping in a system.",
+   "answer": true,
+   "why": "$Q=\\frac{1}{2\\xi}$.",
+   "why_ar": "$Q=\\frac{1}{2\\xi}$."
+  },
+  {
+   "id": "TF55",
+   "lecture": 4,
+   "statement": "Unbalance in a rotating machine causes vibration.",
+   "answer": true,
+   "why": "The unbalance produces a rotating force $me\\omega^2$.",
+   "why_ar": "عدم الاتزان ينتج قوة دوّارة مقدارها $me\\omega^2$."
+  },
+  {
+   "id": "TF56",
+   "lecture": 4,
+   "statement": "In rotating unbalance, the effect of damping becomes negligible at high speeds.",
+   "answer": true,
+   "why": "$\\frac{MX}{me}\\to1$ for every $\\xi$.",
+   "why_ar": "$\\frac{MX}{me}\\to1$ لكل قيم $\\xi$."
+  },
+  {
+   "id": "TF57",
+   "lecture": 4,
+   "statement": "Vibration isolation is achieved only when $r>\\sqrt2$.",
+   "answer": true,
+   "why": "Then $T_d<1$.",
+   "why_ar": "عندها يكون $T_d<1$."
+  },
+  {
+   "id": "TF58",
+   "lecture": 4,
+   "statement": "For $r>\\sqrt2$, increasing damping improves isolation.",
+   "answer": false,
+   "why": "In that region damping increases the transmissibility.",
+   "why_ar": "في هذه المنطقة يزيد التخميد من قابلية النقل."
+  },
+  {
+   "id": "TF59",
+   "lecture": 4,
+   "statement": "The transmissibility equals 1 at $r=\\sqrt2$ for all values of $\\xi$.",
+   "answer": true,
+   "why": "All curves cross there.",
+   "why_ar": "كل المنحنيات تتقاطع عند هذه النقطة."
+  },
+  {
+   "id": "TF60",
+   "lecture": 4,
+   "statement": "The transfer function of a system depends on the input applied.",
+   "answer": false,
+   "why": "It is a property of the system only.",
+   "why_ar": "دالة التحويل خاصية للنظام فقط ولا تعتمد على الدخل."
+  }
+ ],
+ "mcq": [
+  {
+   "id": "MC1",
+   "lecture": 1,
+   "question": "The minimum number of independent coordinates required to describe the motion of a system is called:",
+   "options": [
+    "the amplitude",
+    "the degree of freedom",
+    "the mode shape"
+   ],
+   "answerIndex": 1,
+   "why": "Definition of DOF.",
+   "why_ar": "هذا هو تعريف درجة الحرية."
+  },
+  {
+   "id": "MC2",
+   "lecture": 1,
+   "question": "The element that stores kinetic energy in a vibrating system is the:",
+   "options": [
+    "spring",
+    "mass",
+    "damper"
+   ],
+   "answerIndex": 1,
+   "why": "$T=\\frac12 m\\dot x^2$.",
+   "why_ar": "$T=\\frac12 m\\dot x^2$، فالكتلة تخزن طاقة الحركة."
+  },
+  {
+   "id": "MC3",
+   "lecture": 1,
+   "question": "Two springs $k_1$ and $k_2$ in series have an equivalent stiffness:",
+   "options": [
+    "$k_1+k_2$",
+    "$\\dfrac{k_1k_2}{k_1+k_2}$",
+    "$\\sqrt{k_1k_2}$"
+   ],
+   "answerIndex": 1,
+   "why": "$\\frac1{k_{eq}}=\\frac1{k_1}+\\frac1{k_2}$.",
+   "why_ar": "$\\frac1{k_{eq}}=\\frac1{k_1}+\\frac1{k_2}$."
+  },
+  {
+   "id": "MC4",
+   "lecture": 1,
+   "question": "Equivalent stiffness of a simply supported beam with a central load:",
+   "options": [
+    "$\\dfrac{3EI}{L^3}$",
+    "$\\dfrac{48EI}{L^3}$",
+    "$\\dfrac{192EI}{L^3}$"
+   ],
+   "answerIndex": 1,
+   "why": "$\\frac{3EI}{L^3}$ is a cantilever, $\\frac{192EI}{L^3}$ is fixed–fixed.",
+   "why_ar": "$\\frac{3EI}{L^3}$ للكمرة الكابولية، و$\\frac{192EI}{L^3}$ للكمرة المثبتة الطرفين."
+  },
+  {
+   "id": "MC5",
+   "lecture": 1,
+   "question": "Equivalent stiffness of a spring $k$ inclined at angle $\\theta$ to the motion:",
+   "options": [
+    "$k\\sin^2\\theta$",
+    "$k\\cos^2\\theta$",
+    "$k\\cos\\theta$"
+   ],
+   "answerIndex": 1,
+   "why": "Deflection and force each pick up one $\\cos\\theta$.",
+   "why_ar": "كل من الانحراف والقوة يُضرب في $\\cos\\theta$."
+  },
+  {
+   "id": "MC6",
+   "lecture": 1,
+   "question": "Torsional stiffness of a shaft of length $L$:",
+   "options": [
+    "$k_t=\\dfrac{EA}{L}$",
+    "$k_t=\\dfrac{GJ}{L}$",
+    "$k_t=\\dfrac{3EI}{L^3}$"
+   ],
+   "answerIndex": 1,
+   "why": "With $J=\\frac{\\pi d^4}{32}$.",
+   "why_ar": "حيث $J=\\frac{\\pi d^4}{32}$."
+  },
+  {
+   "id": "MC7",
+   "lecture": 1,
+   "question": "Mass moment of inertia of a slender rod of mass $m$ about one end:",
+   "options": [
+    "$\\dfrac{mL^2}{12}$",
+    "$\\dfrac{mL^2}{3}$",
+    "$\\dfrac{mL^2}{2}$"
+   ],
+   "answerIndex": 1,
+   "why": "$\\frac{mL^2}{12}+m\\left(\\frac L2\\right)^2=\\frac{mL^2}{3}$.",
+   "why_ar": "$\\frac{mL^2}{12}+m\\left(\\frac L2\\right)^2=\\frac{mL^2}{3}$."
+  },
+  {
+   "id": "MC8",
+   "lecture": 1,
+   "question": "The damping force of a viscous damper with constant $c$ is:",
+   "options": [
+    "$cx$",
+    "$c\\dot x$",
+    "$c\\ddot x$"
+   ],
+   "answerIndex": 1,
+   "why": "Proportional to velocity.",
+   "why_ar": "تتناسب مع السرعة."
+  },
+  {
+   "id": "MC9",
+   "lecture": 1,
+   "question": "Relative sliding of components in a mechanical system causes:",
+   "options": [
+    "dry-friction damping",
+    "viscous damping",
+    "hysteresis damping"
+   ],
+   "answerIndex": 0,
+   "why": "Dry rubbing surfaces give Coulomb friction.",
+   "why_ar": "الأسطح الجافة المتلامسة تنتج احتكاك كولوم."
+  },
+  {
+   "id": "MC10",
+   "lecture": 2,
+   "question": "The natural frequency of a system with mass $m$ and stiffness $k$ is:",
+   "options": [
+    "$\\sqrt{\\dfrac{k}{m}}$",
+    "$\\sqrt{\\dfrac{m}{k}}$",
+    "$\\dfrac{k}{m}$"
+   ],
+   "answerIndex": 0,
+   "why": "$\\omega_n=\\sqrt{k_{eq}/m_{eq}}$ rad/s.",
+   "why_ar": "$\\omega_n=\\sqrt{k_{eq}/m_{eq}}$ بوحدة rad/s."
+  },
+  {
+   "id": "MC11",
+   "lecture": 2,
+   "question": "Natural frequency in terms of the static deflection $\\delta_{st}$:",
+   "options": [
+    "$\\sqrt{\\dfrac{\\delta_{st}}{g}}$",
+    "$\\sqrt{\\dfrac{g}{\\delta_{st}}}$",
+    "$\\dfrac{g}{\\delta_{st}}$"
+   ],
+   "answerIndex": 1,
+   "why": "$k\\delta_{st}=mg$.",
+   "why_ar": "من $k\\delta_{st}=mg$."
+  },
+  {
+   "id": "MC12",
+   "lecture": 2,
+   "question": "Amplitude of an undamped system with $x_0=0$ and initial velocity $\\dot x_0$:",
+   "options": [
+    "$\\dot x_0$",
+    "$\\dot x_0\\,\\omega_n$",
+    "$\\dfrac{\\dot x_0}{\\omega_n}$"
+   ],
+   "answerIndex": 2,
+   "why": "$X=\\sqrt{x_0^2+\\left(\\frac{\\dot x_0}{\\omega_n}\\right)^2}$.",
+   "why_ar": "$X=\\sqrt{x_0^2+\\left(\\frac{\\dot x_0}{\\omega_n}\\right)^2}$، ومع $x_0=0$ تكون $X=\\frac{\\dot x_0}{\\omega_n}$."
+  },
+  {
+   "id": "MC13",
+   "lecture": 2,
+   "question": "Phase angle of an undamped system with initial displacement $x_0$ and zero initial velocity:",
+   "options": [
+    "$x_0$",
+    "$90^\\circ$",
+    "$0$"
+   ],
+   "answerIndex": 2,
+   "why": "$\\tan^{-1}\\!\\left(\\frac{\\dot x_0}{x_0\\omega_n}\\right)=0$.",
+   "why_ar": "$\\tan^{-1}\\!\\left(\\frac{\\dot x_0}{x_0\\omega_n}\\right)=0$."
+  },
+  {
+   "id": "MC14",
+   "lecture": 2,
+   "question": "Fraction of the spring mass added to the vibrating mass to account for its inertia:",
+   "options": [
+    "$\\dfrac12$",
+    "$\\dfrac13$",
+    "$\\dfrac43$"
+   ],
+   "answerIndex": 1,
+   "why": "Rayleigh's method: $m_{eq}=m+\\frac{m_s}{3}$.",
+   "why_ar": "بطريقة رايلي: $m_{eq}=m+\\frac{m_s}{3}$."
+  },
+  {
+   "id": "MC15",
+   "lecture": 2,
+   "question": "In torsional vibration the displacement is measured by:",
+   "options": [
+    "a linear coordinate",
+    "an angular coordinate",
+    "a force coordinate"
+   ],
+   "answerIndex": 1,
+   "why": "The body rotates through $\\theta$.",
+   "why_ar": "الجسم يدور بزاوية $\\theta$."
+  },
+  {
+   "id": "MC16",
+   "lecture": 2,
+   "question": "Natural frequency of a simple pendulum of length $L$:",
+   "options": [
+    "$\\sqrt{\\dfrac{L}{g}}$",
+    "$\\sqrt{\\dfrac{g}{L}}$",
+    "$\\sqrt{\\dfrac{2g}{L}}$"
+   ],
+   "answerIndex": 1,
+   "why": "$mL^2\\ddot\\theta+mgL\\theta=0$.",
+   "why_ar": "من $mL^2\\ddot\\theta+mgL\\theta=0$."
+  },
+  {
+   "id": "MC17",
+   "lecture": 2,
+   "question": "Which method obtains $\\omega_n$ directly from $T_{max}=V_{max}$?",
+   "options": [
+    "D'Alembert's principle",
+    "Rayleigh's method",
+    "Newton's second law"
+   ],
+   "answerIndex": 1,
+   "why": "Energy method of Rayleigh.",
+   "why_ar": "طريقة الطاقة لرايلي."
+  },
+  {
+   "id": "MC18",
+   "lecture": 2,
+   "question": "D'Alembert's principle writes the equation of motion as:",
+   "options": [
+    "$\\sum F=0$ after adding the inertia force $-m\\ddot x$",
+    "$\\frac{d}{dt}(T+V)=0$",
+    "$T_{max}=V_{max}$"
+   ],
+   "answerIndex": 0,
+   "why": "Dynamic problem treated as static equilibrium.",
+   "why_ar": "تُعامل المسألة الديناميكية كمسألة اتزان استاتيكي."
+  },
+  {
+   "id": "MC19",
+   "lecture": 2,
+   "question": "The energy method $\\frac{d}{dt}(T+V)=0$ is valid for:",
+   "options": [
+    "undamped systems only",
+    "damped systems only",
+    "both"
+   ],
+   "answerIndex": 0,
+   "why": "Damping removes energy.",
+   "why_ar": "التخميد يسحب طاقة من النظام."
+  },
+  {
+   "id": "MC20",
+   "lecture": 2,
+   "question": "Free undamped vibration represents interchange of:",
+   "options": [
+    "kinetic and potential energy",
+    "kinetic energy and heat",
+    "strain energy and heat"
+   ],
+   "answerIndex": 0,
+   "why": "Total energy stays constant.",
+   "why_ar": "الطاقة الكلية تظل ثابتة."
+  },
+  {
+   "id": "MC21",
+   "lecture": 3,
+   "question": "The critical damping coefficient is:",
+   "options": [
+    "$C_c=2\\sqrt{km}$",
+    "$C_c=\\sqrt{km}$",
+    "$C_c=\\dfrac{2m}{\\omega_n}$"
+   ],
+   "answerIndex": 0,
+   "why": "$C_c=2m\\omega_n=2\\sqrt{km}$.",
+   "why_ar": "$C_c=2m\\omega_n=2\\sqrt{km}$."
+  },
+  {
+   "id": "MC22",
+   "lecture": 3,
+   "question": "The damping ratio $\\xi$ equals:",
+   "options": [
+    "$\\dfrac{C_c}{c}$",
+    "$\\dfrac{c}{C_c}$",
+    "$\\sqrt{\\dfrac{c}{C_c}}$"
+   ],
+   "answerIndex": 1,
+   "why": "Actual over critical damping.",
+   "why_ar": "التخميد الفعلي مقسومًا على التخميد الحرج."
+  },
+  {
+   "id": "MC23",
+   "lecture": 3,
+   "question": "The damped natural frequency is:",
+   "options": [
+    "$\\omega_n\\sqrt{1+\\xi^2}$",
+    "$\\omega_n\\sqrt{1-\\xi^2}$",
+    "$\\omega_n(1-\\xi)$"
+   ],
+   "answerIndex": 1,
+   "why": "Always below $\\omega_n$.",
+   "why_ar": "دائمًا أقل من $\\omega_n$."
+  },
+  {
+   "id": "MC24",
+   "lecture": 3,
+   "question": "For a critically damped system the motion is:",
+   "options": [
+    "periodic",
+    "aperiodic",
+    "harmonic"
+   ],
+   "answerIndex": 1,
+   "why": "No oscillation.",
+   "why_ar": "لا يوجد تذبذب."
+  },
+  {
+   "id": "MC25",
+   "lecture": 3,
+   "question": "If $\\xi=1$, the characteristic roots are:",
+   "options": [
+    "complex conjugate",
+    "real and repeated",
+    "real and distinct"
+   ],
+   "answerIndex": 1,
+   "why": "$s_{1,2}=-\\omega_n$.",
+   "why_ar": "$s_{1,2}=-\\omega_n$."
+  },
+  {
+   "id": "MC26",
+   "lecture": 3,
+   "question": "An overdamped system has:",
+   "options": [
+    "$\\xi<1$",
+    "$\\xi=1$",
+    "$\\xi>1$"
+   ],
+   "answerIndex": 2,
+   "why": "Damping above critical.",
+   "why_ar": "التخميد أكبر من الحرج."
+  },
+  {
+   "id": "MC27",
+   "lecture": 3,
+   "question": "The logarithmic decrement is:",
+   "options": [
+    "$\\delta=\\ln\\dfrac{x_1}{x_2}$",
+    "$\\delta=\\dfrac{x_1}{x_2}$",
+    "$\\delta=\\ln\\dfrac{x_2}{x_1}$"
+   ],
+   "answerIndex": 0,
+   "why": "Natural log of two successive amplitudes, one cycle apart.",
+   "why_ar": "اللوغاريتم الطبيعي لنسبة سعتين متتاليتين بينهما دورة واحدة."
+  },
+  {
+   "id": "MC28",
+   "lecture": 3,
+   "question": "For small damping, $\\delta\\approx$",
+   "options": [
+    "$\\pi\\xi$",
+    "$2\\pi\\xi$",
+    "$\\dfrac{\\xi}{2\\pi}$"
+   ],
+   "answerIndex": 1,
+   "why": "$\\delta=\\frac{2\\pi\\xi}{\\sqrt{1-\\xi^2}}\\approx2\\pi\\xi$.",
+   "why_ar": "$\\delta=\\frac{2\\pi\\xi}{\\sqrt{1-\\xi^2}}\\approx2\\pi\\xi$."
+  },
+  {
+   "id": "MC29",
+   "lecture": 3,
+   "question": "Using amplitudes $m$ cycles apart:",
+   "options": [
+    "$\\delta=m\\ln\\dfrac{x_1}{x_{m+1}}$",
+    "$\\delta=\\dfrac1m\\ln\\dfrac{x_1}{x_{m+1}}$",
+    "$\\delta=\\ln\\dfrac{x_1}{m\\,x_{m+1}}$"
+   ],
+   "answerIndex": 1,
+   "why": "Divide the total log ratio by the number of cycles.",
+   "why_ar": "نقسم اللوغاريتم الكلي للنسبة على عدد الدورات."
+  },
+  {
+   "id": "MC30",
+   "lecture": 3,
+   "question": "Energy dissipated per cycle by viscous damping for $x=X\\sin\\omega_d t$:",
+   "options": [
+    "$\\pi c\\,\\omega_d X^2$",
+    "$\\pi\\omega_d X^2$",
+    "$\\pi c\\,\\omega_d X$"
+   ],
+   "answerIndex": 0,
+   "why": "$\\Delta W=\\pi c\\omega X^2$.",
+   "why_ar": "$\\Delta W=\\pi c\\omega X^2$."
+  },
+  {
+   "id": "MC31",
+   "lecture": 3,
+   "question": "Energy dissipated by viscous damping is proportional to the amplitude to the power:",
+   "options": [
+    "1",
+    "2",
+    "3"
+   ],
+   "answerIndex": 1,
+   "why": "$\\propto X^2$.",
+   "why_ar": "تتناسب مع $X^2$."
+  },
+  {
+   "id": "MC32",
+   "lecture": 3,
+   "question": "The specific damping capacity is:",
+   "options": [
+    "$\\dfrac{W}{\\Delta W}$",
+    "$\\dfrac{\\Delta W}{W}$",
+    "$\\Delta W$"
+   ],
+   "answerIndex": 1,
+   "why": "Energy lost per cycle over total energy.",
+   "why_ar": "الطاقة المفقودة في الدورة مقسومة على الطاقة الكلية."
+  },
+  {
+   "id": "MC33",
+   "lecture": 3,
+   "question": "In Coulomb damping, the amplitude is reduced in each cycle by:",
+   "options": [
+    "$\\dfrac{\\mu N}{k}$",
+    "$\\dfrac{2\\mu N}{k}$",
+    "$\\dfrac{4\\mu N}{k}$"
+   ],
+   "answerIndex": 2,
+   "why": "$\\frac{2\\mu N}{k}$ per half cycle.",
+   "why_ar": "$\\frac{2\\mu N}{k}$ في كل نصف دورة."
+  },
+  {
+   "id": "MC34",
+   "lecture": 3,
+   "question": "The amplitude of an underdamped system with $x_0$ and zero initial velocity (small $\\xi$) is about:",
+   "options": [
+    "$x_0$",
+    "$2x_0$",
+    "$x_0\\,\\omega_n$"
+   ],
+   "answerIndex": 0,
+   "why": "$X=\\frac{x_0}{\\sqrt{1-\\xi^2}}\\approx x_0$.",
+   "why_ar": "$X=\\frac{x_0}{\\sqrt{1-\\xi^2}}\\approx x_0$."
+  },
+  {
+   "id": "MC35",
+   "lecture": 3,
+   "question": "If the characteristic roots have positive real parts, the response is:",
+   "options": [
+    "stable",
+    "unstable",
+    "asymptotically stable"
+   ],
+   "answerIndex": 1,
+   "why": "$e^{+at}$ grows.",
+   "why_ar": "الحد $e^{+at}$ يتزايد."
+  },
+  {
+   "id": "MC36",
+   "lecture": 3,
+   "question": "If the characteristic roots have zero imaginary part, the response is:",
+   "options": [
+    "oscillatory",
+    "non-oscillatory",
+    "steady"
+   ],
+   "answerIndex": 1,
+   "why": "Real roots give pure exponentials.",
+   "why_ar": "الجذور الحقيقية تعطي دوال أُسية خالصة."
+  },
+  {
+   "id": "MC37",
+   "lecture": 3,
+   "question": "Root locus of a SDOF system for $0\\le\\xi\\le1$ ($k$, $m$ constant):",
+   "options": [
+    "circular",
+    "horizontal line",
+    "radial line"
+   ],
+   "answerIndex": 0,
+   "why": "$|s|=\\omega_n$ stays constant.",
+   "why_ar": "$|s|=\\omega_n$ يظل ثابتًا."
+  },
+  {
+   "id": "MC38",
+   "lecture": 3,
+   "question": "Which damping value is used in large guns so they return without oscillating?",
+   "options": [
+    "zero",
+    "critical",
+    "negative"
+   ],
+   "answerIndex": 1,
+   "why": "Fastest return without vibrating.",
+   "why_ar": "أسرع عودة بدون اهتزاز."
+  },
+  {
+   "id": "MC39",
+   "lecture": 4,
+   "question": "The response of an undamped system at resonance will be:",
+   "options": [
+    "very large",
+    "infinite (grows without limit)",
+    "zero"
+   ],
+   "answerIndex": 1,
+   "why": "It grows linearly with time.",
+   "why_ar": "تزداد خطيًا مع الزمن."
+  },
+  {
+   "id": "MC40",
+   "lecture": 4,
+   "question": "Magnification factor of a damped system:",
+   "options": [
+    "$M=\\dfrac{1}{[(1-r^2)^2+(2\\xi r)^2]^{1/2}}$",
+    "$M=\\dfrac{1}{1-r^2}$",
+    "$M=\\dfrac{2\\xi r}{1-r^2}$"
+   ],
+   "answerIndex": 0,
+   "why": "The second is the undamped case; the third is $\\tan\\Phi$.",
+   "why_ar": "الاختيار الثاني لحالة عدم التخميد، والثالث هو $\\tan\\Phi$."
+  },
+  {
+   "id": "MC41",
+   "lecture": 4,
+   "question": "The phase angle of the steady-state response is:",
+   "options": [
+    "$\\Phi=\\tan^{-1}\\!\\left(\\dfrac{2\\xi r}{1-r^2}\\right)$",
+    "$\\Phi=\\tan^{-1}\\!\\left(\\dfrac{1-r^2}{2\\xi r}\\right)$",
+    "$\\Phi=\\tan^{-1}(2\\xi r)$"
+   ],
+   "answerIndex": 0,
+   "why": "Lagging phase angle.",
+   "why_ar": "زاوية الطور المتأخرة."
+  },
+  {
+   "id": "MC42",
+   "lecture": 4,
+   "question": "The reduction of the amplitude ratio by damping is most significant near:",
+   "options": [
+    "$\\omega=\\omega_n$",
+    "$\\omega=0$",
+    "$\\omega\\to\\infty$"
+   ],
+   "answerIndex": 0,
+   "why": "Damping controls the resonant peak.",
+   "why_ar": "التخميد يتحكم في قمة الرنين."
+  },
+  {
+   "id": "MC43",
+   "lecture": 4,
+   "question": "The peak of $M$ for $0<\\xi<\\frac{1}{\\sqrt2}$ occurs at:",
+   "options": [
+    "$r=1$",
+    "$r=\\sqrt{1-2\\xi^2}$",
+    "$r=\\sqrt2$"
+   ],
+   "answerIndex": 1,
+   "why": "Set $\\frac{dM}{dr}=0$.",
+   "why_ar": "نضع $\\frac{dM}{dr}=0$."
+  },
+  {
+   "id": "MC44",
+   "lecture": 4,
+   "question": "Maximum value of the magnification factor:",
+   "options": [
+    "$\\dfrac{1}{2\\xi}$",
+    "$\\dfrac{1}{2\\xi\\sqrt{1-\\xi^2}}$",
+    "$\\dfrac{1}{\\xi}$"
+   ],
+   "answerIndex": 1,
+   "why": "$\\frac{1}{2\\xi}$ is its value at $r=1$ (the Q factor).",
+   "why_ar": "$\\frac{1}{2\\xi}$ هي قيمته عند $r=1$ (معامل Q)."
+  },
+  {
+   "id": "MC45",
+   "lecture": 4,
+   "question": "At $r=0$ (static load), $M=$",
+   "options": [
+    "$0$",
+    "$1$",
+    "$\\infty$"
+   ],
+   "answerIndex": 1,
+   "why": "A constant force just gives $\\delta_{st}$.",
+   "why_ar": "القوة الثابتة تعطي فقط $\\delta_{st}$."
+  },
+  {
+   "id": "MC46",
+   "lecture": 4,
+   "question": "As $r\\to\\infty$ the phase angle $\\Phi$ approaches:",
+   "options": [
+    "$0^\\circ$",
+    "$90^\\circ$",
+    "$180^\\circ$"
+   ],
+   "answerIndex": 2,
+   "why": "The response opposes the force.",
+   "why_ar": "الاستجابة تعاكس القوة."
+  },
+  {
+   "id": "MC47",
+   "lecture": 4,
+   "question": "The frequency of beating is:",
+   "options": [
+    "$\\omega_n-\\omega$",
+    "$\\omega_n$",
+    "$\\omega$"
+   ],
+   "answerIndex": 0,
+   "why": "$\\omega_b=2\\varepsilon=\\omega_n-\\omega$.",
+   "why_ar": "$\\omega_b=2\\varepsilon=\\omega_n-\\omega$."
+  },
+  {
+   "id": "MC48",
+   "lecture": 4,
+   "question": "Equation of motion of a machine of total mass $M$ with an unbalanced mass $m$ at eccentricity $e$:",
+   "options": [
+    "$m\\ddot x+c\\dot x+kx=me\\omega^2\\sin\\omega t$",
+    "$M\\ddot x+c\\dot x+kx=me\\omega^2\\sin\\omega t$",
+    "$M\\ddot x+c\\dot x+kx=Me\\omega^2\\sin\\omega t$"
+   ],
+   "answerIndex": 1,
+   "why": "Total mass on the left, unbalance force $me\\omega^2$ on the right.",
+   "why_ar": "الكتلة الكلية في الطرف الأيسر، وقوة عدم الاتزان $me\\omega^2$ في الطرف الأيمن."
+  },
+  {
+   "id": "MC49",
+   "lecture": 4,
+   "question": "Displacement transmissibility for base excitation $y=Y\\sin\\omega t$:",
+   "options": [
+    "$T_d=\\dfrac{X}{Y}$",
+    "$T_d=\\dfrac{F_T}{kY}$",
+    "$T_d=\\dfrac{Y}{X}$"
+   ],
+   "answerIndex": 0,
+   "why": "$\\frac{F_T}{kY}$ is the force transmissibility.",
+   "why_ar": "$\\frac{F_T}{kY}$ هي قابلية نقل القوة."
+  },
+  {
+   "id": "MC50",
+   "lecture": 4,
+   "question": "Vibration isolation ($T_d<1$) requires:",
+   "options": [
+    "$r<1$",
+    "$r=1$",
+    "$r>\\sqrt2$"
+   ],
+   "answerIndex": 2,
+   "why": "Use soft mounts so $\\omega_n$ is low.",
+   "why_ar": "نستخدم مساند لينة لتكون $\\omega_n$ منخفضة."
+  },
+  {
+   "id": "MC51",
+   "lecture": 4,
+   "question": "At the half-power points the amplitude ratio equals:",
+   "options": [
+    "$\\dfrac{Q}{2}$",
+    "$\\dfrac{Q}{\\sqrt2}$",
+    "$\\sqrt2\\,Q$"
+   ],
+   "answerIndex": 1,
+   "why": "Power $\\propto X^2$.",
+   "why_ar": "القدرة تتناسب مع $X^2$."
+  },
+  {
+   "id": "MC52",
+   "lecture": 4,
+   "question": "The damping force depends on the frequency of the applied force in:",
+   "options": [
+    "viscous damping",
+    "Coulomb damping",
+    "hysteresis damping"
+   ],
+   "answerIndex": 2,
+   "why": "$c_{eq}=\\frac{\\beta k}{\\omega}$.",
+   "why_ar": "$c_{eq}=\\frac{\\beta k}{\\omega}$."
+  },
+  {
+   "id": "FIG1",
+   "lecture": 3,
+   "question": "The three curves start from the same displacement. Curve <b>B</b> returns to zero fastest without crossing it. Curve B is:",
+   "options": [
+    "underdamped, $\\xi<1$",
+    "critically damped, $\\xi=1$",
+    "overdamped, $\\xi>1$"
+   ],
+   "answerIndex": 1,
+   "why": "Critical damping is the fastest non-oscillatory return; A is underdamped, C overdamped.",
+   "why_ar": "التخميد الحرج هو أسرع عودة بدون تذبذب؛ المنحنى A أقل من الحرج، والمنحنى C فوق الحرج.",
+   "figure": "figures/fq_cases.svg"
+  },
+  {
+   "id": "FIG2",
+   "lecture": 3,
+   "question": "The peaks of this free response lie on <b>straight lines</b>. The damping is:",
+   "options": [
+    "viscous",
+    "Coulomb (dry friction)",
+    "zero"
+   ],
+   "answerIndex": 1,
+   "why": "Viscous damping gives an exponential envelope; Coulomb gives a linear one, $\\frac{4\\mu N}{k}$ per cycle.",
+   "why_ar": "التخميد اللزج يعطي غلافًا أُسيًا، أما تخميد كولوم فيعطي غلافًا خطيًا بنقص $\\frac{4\\mu N}{k}$ في كل دورة.",
+   "figure": "figures/fq_decay.svg"
+  },
+  {
+   "id": "FIG3",
+   "lecture": 3,
+   "question": "Two successive peaks one cycle apart are $x_1=1.0$ and $x_2=0.6$. The logarithmic decrement is:",
+   "options": [
+    "$\\delta=0.4$",
+    "$\\delta=\\ln(1/0.6)\\approx0.51$",
+    "$\\delta=1.67$"
+   ],
+   "answerIndex": 1,
+   "why": "$\\delta=\\ln\\frac{x_1}{x_2}$, then $\\xi\\approx\\frac{\\delta}{2\\pi}\\approx0.08$.",
+   "why_ar": "$\\delta=\\ln\\frac{x_1}{x_2}$، ثم $\\xi\\approx\\frac{\\delta}{2\\pi}\\approx0.08$.",
+   "figure": "figures/fq_logdec.svg"
+  },
+  {
+   "id": "FIG4",
+   "lecture": 4,
+   "question": "An undamped system is forced exactly at $\\omega=\\omega_n$. Its response looks like the figure because the amplitude:",
+   "options": [
+    "is constant",
+    "grows linearly with time",
+    "grows then dies in a regular pattern"
+   ],
+   "answerIndex": 1,
+   "why": "$x_p=\\frac{\\delta_{st}\\,\\omega_n t}{2}\\sin\\omega_n t$; the third option describes beating.",
+   "why_ar": "$x_p=\\frac{\\delta_{st}\\,\\omega_n t}{2}\\sin\\omega_n t$؛ الاختيار الثالث يصف ظاهرة الخفقان.",
+   "figure": "figures/fq_resonance.svg"
+  },
+  {
+   "id": "FIG5",
+   "lecture": 4,
+   "question": "The response shown appears when:",
+   "options": [
+    "$\\omega$ is close to $\\omega_n$",
+    "$\\omega\\gg\\omega_n$",
+    "$\\xi=1$"
+   ],
+   "answerIndex": 0,
+   "why": "Beating: $\\omega_n-\\omega=2\\varepsilon$ is small.",
+   "why_ar": "الخفقان: $\\omega_n-\\omega=2\\varepsilon$ صغيرة.",
+   "figure": "figures/fq_beats.svg"
+  },
+  {
+   "id": "FIG6",
+   "lecture": 4,
+   "question": "All the transmissibility curves cross at point P. Point P is at:",
+   "options": [
+    "$r=1$",
+    "$r=\\sqrt2$",
+    "$r=2$"
+   ],
+   "answerIndex": 1,
+   "why": "$T_d=1$ at $r=\\sqrt2$ for every $\\xi$; beyond it, isolation.",
+   "why_ar": "$T_d=1$ عند $r=\\sqrt2$ لكل قيم $\\xi$؛ وبعدها تبدأ منطقة العزل.",
+   "figure": "figures/fq_trans.svg"
+  }
+ ],
+ "fillBlank": [
+  {
+   "id": "FB1",
+   "lecture": 1,
+   "prompt": "Free vibration of an undamped system is an interchange of ___ and ___ energies.",
+   "answer": "kinetic, potential"
+  },
+  {
+   "id": "FB2",
+   "lecture": 1,
+   "prompt": "A system undergoing simple harmonic motion is called a ___ oscillator.",
+   "answer": "harmonic"
+  },
+  {
+   "id": "FB3",
+   "lecture": 1,
+   "prompt": "The damping force in Coulomb damping is ___.",
+   "answer": "$\\mu N$"
+  },
+  {
+   "id": "FB4",
+   "lecture": 1,
+   "prompt": "Torsional vibration occurs when a ___ body oscillates about an axis.",
+   "answer": "rigid"
+  },
+  {
+   "id": "FB5",
+   "lecture": 2,
+   "prompt": "A mechanical clock represents a ___ pendulum.",
+   "answer": "torsional"
+  },
+  {
+   "id": "FB6",
+   "lecture": 2,
+   "prompt": "The center of ___ is used in a baseball bat.",
+   "answer": "percussion"
+  },
+  {
+   "id": "FB7",
+   "lecture": 2,
+   "prompt": "Rayleigh's method finds the ___ frequency directly.",
+   "answer": "natural"
+  },
+  {
+   "id": "FB8",
+   "lecture": 3,
+   "prompt": "With viscous and hysteresis damping, motion ___ forever, theoretically.",
+   "answer": "continues"
+  },
+  {
+   "id": "FB9",
+   "lecture": 3,
+   "prompt": "The ___ coefficient compares the damping capacity of materials.",
+   "answer": "loss"
+  },
+  {
+   "id": "FB10",
+   "lecture": 3,
+   "prompt": "___ damping is used in large guns.",
+   "answer": "critical"
+  },
+  {
+   "id": "FB11",
+   "lecture": 3,
+   "prompt": "The logarithmic decrement is the rate at which the ___ of free damped vibration decreases.",
+   "answer": "amplitude"
+  },
+  {
+   "id": "FB12",
+   "lecture": 3,
+   "prompt": "$\\omega_d$ in terms of $\\omega_n$ is ___.",
+   "answer": "$\\omega_n\\sqrt{1-\\xi^2}$"
+  },
+  {
+   "id": "FB13",
+   "lecture": 3,
+   "prompt": "After one time constant the response has reduced by ___ percent.",
+   "answer": "63.2"
+  },
+  {
+   "id": "FB14",
+   "lecture": 3,
+   "prompt": "$e^{-2t}$ decays ___ than $e^{-t}$.",
+   "answer": "faster"
+  },
+  {
+   "id": "FB15",
+   "lecture": 4,
+   "prompt": "The response to a harmonic excitation is called ___ response.",
+   "answer": "harmonic"
+  },
+  {
+   "id": "FB16",
+   "lecture": 4,
+   "prompt": "The response to a suddenly applied non-periodic excitation is called ___ response.",
+   "answer": "transient"
+  },
+  {
+   "id": "FB17",
+   "lecture": 4,
+   "prompt": "$\\omega=\\omega_n$ is known as ___.",
+   "answer": "resonance"
+  },
+  {
+   "id": "FB18",
+   "lecture": 4,
+   "prompt": "The magnification factor is also called the ___ factor.",
+   "answer": "amplification"
+  },
+  {
+   "id": "FB19",
+   "lecture": 4,
+   "prompt": "Amplitude rising and falling when $\\omega\\approx\\omega_n$ is the ___ phenomenon.",
+   "answer": "beating"
+  },
+  {
+   "id": "FB20",
+   "lecture": 4,
+   "prompt": "$\\frac{X}{Y}$ under base motion is the displacement ___.",
+   "answer": "transmissibility"
+  },
+  {
+   "id": "FB21",
+   "lecture": 4,
+   "prompt": "$Z(i\\omega)=-m\\omega^2+i\\omega c+k$ is the mechanical ___.",
+   "answer": "impedance"
+  },
+  {
+   "id": "FB22",
+   "lecture": 4,
+   "prompt": "The difference between the half-power frequencies is the ___.",
+   "answer": "bandwidth"
+  },
+  {
+   "id": "FB23",
+   "lecture": 4,
+   "prompt": "The amplitude ratio at resonance is the ___ factor.",
+   "answer": "quality (Q)"
+  },
+  {
+   "id": "FB24",
+   "lecture": 4,
+   "prompt": "Sources of harmonic force: rotating unbalance, reciprocating masses and ___.",
+   "answer": "base (support) motion"
+  }
+ ]
+}
